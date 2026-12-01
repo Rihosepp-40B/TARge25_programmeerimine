@@ -24,5 +24,35 @@ namespace TARge25_Shop.RealEstateTest
             //Assert
             Assert.NotNull(result);
         }
+
+        [Fact]
+        //Testime detailASync, Ei leia andmebaasist ülesse ankeeti
+        public async Task ShouldNot_GetRealEstateById_WhenReturnNotEqual()
+        {
+            //Arrange
+            RealEstateDto dto = MockRealEstateData();
+            var firstDto = await Svc<IRealEstateServices>().Create(dto);
+            var secondDto = await Svc<IRealEstateServices>().Create(dto);
+
+            //Act
+            var seekResult = await Svc<IRealEstateServices>().DetailAsync((Guid)secondDto.Id);
+
+            //Assert
+            Assert.NotNull(seekResult);
+            Assert.NotEqual(seekResult.Id, firstDto.Id);
+        }
+
+        private RealEstateDto MockRealEstateData()
+        {
+            return new RealEstateDto
+            {
+                Area = 120.5,
+                Location = "Test Location",
+                RoomNumber = 1,
+                BuildingType = "House",
+                CreatedAt = DateTime.Now,
+                ModifiedAt = DateTime.Now,
+            };
+        }
     }
 }
