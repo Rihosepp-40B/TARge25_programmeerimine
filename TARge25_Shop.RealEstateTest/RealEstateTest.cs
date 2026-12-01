@@ -60,36 +60,46 @@ namespace TARge25_Shop.RealEstateTest
 
         [Fact]
         //Teha Delete testimine ja Assert.Equal
-        public async Task Should_GetDeleteDataById_WhenDeletingRealEstate()
+        public async Task Should_DeleteRealEstateById_WhenIdReturnsEqual()
         {
             //Arrange
             RealEstateDto dto = MockRealEstateData();
 
             //Act
-            var createResult = await Svc<IRealEstateServices>().Create(dto);
-            var deleteResult = await Svc<IRealEstateServices>().Delete((Guid)createResult.Id);
+            var first = await Svc<IRealEstateServices>().Create(dto);
+
+            var deleteData = await Svc<IRealEstateServices>().Delete((Guid)first.Id);
+
+            var details1 = await Svc<IRealEstateServices>().DetailAsync((Guid)first.Id);
 
             //Assert
-            Assert.NotNull(createResult);
-            Assert.Equal(createResult.Id, deleteResult.Id);
+            Assert.NotNull(first);
+            Assert.Equal(first.Id, deleteData.Id);
+            Assert.Null(details1);
         }
 
         [Fact]
         //Teha Delete 2 ja Assert.NotEqual
         //Ei kustuta valet ankeeti
-        public async Task ShouldNot_GetOtherRealEstateDataById_WhenDeleting()
+        public async Task ShouldNot_DeleteRealEstate_WhenDeletingOtherById()
         {
             //Arrange
             RealEstateDto dto = MockRealEstateData();
 
             //Act
-            var createFirst = await Svc<IRealEstateServices>().Create(dto);
-            var createSecond = await Svc<IRealEstateServices>().Create(dto);
-            var deleteResult = await Svc<IRealEstateServices>().Delete((Guid)createFirst.Id);
+            var first = await Svc<IRealEstateServices>().Create(dto);
+            var second = await Svc<IRealEstateServices>().Create(dto);
+
+            var deleteData = await Svc<IRealEstateServices>().Delete((Guid)first.Id);
+
+            var details1 = await Svc<IRealEstateServices>().DetailAsync((Guid)first.Id);
+            var details2 = await Svc<IRealEstateServices>().DetailAsync((Guid)second.Id);
 
             //Assert
-            Assert.NotNull(deleteResult);
-            Assert.NotEqual(createSecond.Id, deleteResult.Id);
+            Assert.NotNull(first);
+            Assert.NotEqual(second.Id, deleteData.Id);
+            Assert.Null(details1);
+            Assert.NotNull(details2);
         }
 
         private RealEstateDto MockRealEstateData()
