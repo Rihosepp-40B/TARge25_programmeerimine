@@ -58,6 +58,40 @@ namespace TARge25_Shop.RealEstateTest
             Assert.Equal(seekResult.Id, firstDto.Id);
         }
 
+        [Fact]
+        //Teha Delete testimine ja Assert.Equal
+        public async Task Should_GetDeleteDataById_WhenDeletingRealEstate()
+        {
+            //Arrange
+            RealEstateDto dto = MockRealEstateData();
+
+            //Act
+            var createResult = await Svc<IRealEstateServices>().Create(dto);
+            var deleteResult = await Svc<IRealEstateServices>().Delete((Guid)createResult.Id);
+
+            //Assert
+            Assert.NotNull(createResult);
+            Assert.Equal(createResult.Id, deleteResult.Id);
+        }
+
+        [Fact]
+        //Teha Delete 2 ja Assert.NotEqual
+        //Ei kustuta valet ankeeti
+        public async Task ShouldNot_GetOtherRealEstateDataById_WhenDeleting()
+        {
+            //Arrange
+            RealEstateDto dto = MockRealEstateData();
+
+            //Act
+            var createFirst = await Svc<IRealEstateServices>().Create(dto);
+            var createSecond = await Svc<IRealEstateServices>().Create(dto);
+            var deleteResult = await Svc<IRealEstateServices>().Delete((Guid)createFirst.Id);
+
+            //Assert
+            Assert.NotNull(deleteResult);
+            Assert.NotEqual(createSecond.Id, deleteResult.Id);
+        }
+
         private RealEstateDto MockRealEstateData()
         {
             return new RealEstateDto
