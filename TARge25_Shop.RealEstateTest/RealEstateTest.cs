@@ -42,6 +42,22 @@ namespace TARge25_Shop.RealEstateTest
             Assert.NotEqual(seekResult.Id, firstDto.Id);
         }
 
+        [Fact]
+        //DetailAsync testida ja kasutada Assert.Equal
+        public async Task Should_GetRealEstateById_WhenReturnEqual()
+        {
+            //Arrange
+            RealEstateDto dto = MockRealEstateData();
+            var firstDto = await Svc<IRealEstateServices>().Create(dto);
+
+            //Act
+            var seekResult = await Svc<IRealEstateServices>().DetailAsync((Guid)firstDto.Id);
+
+            //Assert
+            Assert.NotNull(seekResult);
+            Assert.Equal(seekResult.Id, firstDto.Id);
+        }
+
         private RealEstateDto MockRealEstateData()
         {
             return new RealEstateDto
