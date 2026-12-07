@@ -1,4 +1,5 @@
-﻿using TARge25_Shop.Core.Dto;
+﻿using Microsoft.EntityFrameworkCore;
+using TARge25_Shop.Core.Dto;
 using TARge25_Shop.Core.ServiceInterface;
 
 namespace TARge25_Shop.RealEstateTest
@@ -102,6 +103,33 @@ namespace TARge25_Shop.RealEstateTest
             Assert.NotNull(details2);
         }
 
+        [Fact]
+        // Create testimine, aga NULL väärtustega sisestatud andmed
+        //BuildingType ja location tuleb korda teha
+        public async Task ShouldNot_AddRealEstate_WhenInputIsNull()
+        {
+            //Arrange, Act
+            var result = MockRealEstateNullData();
+
+            //Assert
+            await Assert.ThrowsAsync<DbUpdateException>( () => Svc<IRealEstateServices>().Create(result));
+        }
+
+        [Fact]
+        public async Task Should_AddValidRealEstate_WhenDataTypeIsValid()
+        {
+            //Arrange
+            RealEstateDto dto = MockRealEstateData();
+
+            //Act
+            var result = await Svc<IRealEstateServices>().Create(dto);
+
+            //IsType kasutada RoomNumber, Location ja CreatedAt
+            Assert.IsType<int>(result.RoomNumber);
+            Assert.IsType<string>(result.Location);
+            Assert.IsType<DateTime>(result.CreatedAt);
+        }
+
         private RealEstateDto MockRealEstateData()
         {
             return new RealEstateDto
@@ -112,6 +140,19 @@ namespace TARge25_Shop.RealEstateTest
                 BuildingType = "House",
                 CreatedAt = DateTime.Now,
                 ModifiedAt = DateTime.Now,
+            };
+        }
+
+        private RealEstateDto MockRealEstateNullData()
+        {
+            return new RealEstateDto
+            {
+                Area = null,
+                Location = null,
+                RoomNumber = 0,
+                BuildingType = null,
+                CreatedAt = null,
+                ModifiedAt = null,
             };
         }
     }

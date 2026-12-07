@@ -17,6 +17,7 @@ namespace TARge25_Shop.ApplicationServices.Services
             _fileServices = fileServices;
         }
 
+        //Lubab null väärtustega Locationit ja BuildingType, vaja korda teha, et ei lubaks
         public async Task<RealEstate> Create(RealEstateDto dto)
         {
             //Vaheinstants dto ja domain vahel
