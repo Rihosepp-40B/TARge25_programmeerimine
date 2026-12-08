@@ -5,6 +5,8 @@ using TARge25_Shop.ApplicationServices.Services;
 using TARge25_Shop.Core.ServiceInterface;
 using TARge25_Shop.Data;
 using TARge25_Shop.Core.Domain;
+using TARge25_Shop.Core.ServiceInterface.ILibrary;
+using TARge25_Shop.ApplicationServices.Services.Library;
 
 namespace TARge25_Shop
 {
@@ -28,6 +30,8 @@ namespace TARge25_Shop
 
             builder.Services.AddScoped<ICocktailServices, CocktailServices>();
             builder.Services.AddScoped<IEmailServices, EmailServices>();
+
+            builder.Services.AddScoped<IBookServices, BookServices>();
 
             //On vaja alla laadida Microsoft.EntityFrameworkCore.SqlServer NuGet pakett,
             //et kasutada UseSqlServer meetodit

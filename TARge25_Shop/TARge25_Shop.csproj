@@ -23,7 +23,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Models\Library\" />
     <Folder Include="wwwroot\multipleFileUpload\" />
   </ItemGroup>
 

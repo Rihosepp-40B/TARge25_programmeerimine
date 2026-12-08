@@ -1,6 +1,4 @@
-﻿using TARge25_Shop.Core.Domain.Library;
-
-namespace TARge25_Shop.Core.Dto.Library
+﻿namespace TARge25_Shop.Core.Dto.Library
 {
     public class BookDto
     {
