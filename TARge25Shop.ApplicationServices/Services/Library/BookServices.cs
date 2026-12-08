@@ -1,0 +1,33 @@
+﻿using TARge25_Shop.Core.Domain.Library;
+using TARge25_Shop.Core.Dto.Library;
+using TARge25_Shop.Core.ServiceInterface.ILibrary;
+using TARge25_Shop.Data;
+
+namespace TARge25_Shop.ApplicationServices.Services.Library
+{
+    public class BookServices : IBookServices
+    {
+        private readonly TARge25_ShopContext _context;
+
+        public BookServices(TARge25_ShopContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<Book> Create(BookDto dto)
+        {
+            Book book = new Book();
+
+            book.Id = Guid.NewGuid();
+            book.Title = dto.Title;
+            book.Author = dto.Author;
+            book.PublishedYear = dto.PublishedYear;
+            book.IsAvailable = true;
+
+            await _context.Books.AddAsync(book);
+            await _context.SaveChangesAsync();
+
+            return book;
+        }
+    }
+}
