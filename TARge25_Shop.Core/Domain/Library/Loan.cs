@@ -1,4 +1,4 @@
-﻿namespace TARge25_Shop.Models.Library
+﻿namespace TARge25_Shop.Core.Domain.Library
 {
     public class Loan
     {

@@ -2,6 +2,7 @@
 using TARge25_Shop.Core.Domain;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using TARge25_Shop.Core.Domain.Library;
 
 
 namespace TARge25_Shop.Data
@@ -26,5 +27,15 @@ namespace TARge25_Shop.Data
         // Kindergarten dbSet
         public DbSet<Kindergarten> Kindergartens { get; set; }
 
+        // Library dbSet
+        public DbSet<Book> Books { get; set; }
+        public DbSet<Reader> Readers { get; set; }
+        public DbSet<Loan> Loans { get; set; }
+
+        // Andmebaasi ühendus on seadistatud appsettings.json failis.
+        // Program.cs loeb ConnectionStrings sektsioonist DefaultConnection väärtuse.
+        // TARge25_ShopContext.cs failis on registreeritud andmebaasi loomine
+        // DbContext asemel on kasutusel IdentityDbContext<ApplicationUser>
+        // Kuna varasemalt on rakendusele lisatud Kasutaja sisselogimine
     }
 }
