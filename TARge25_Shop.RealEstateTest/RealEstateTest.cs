@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TARge25_Shop.Core.Domain;
 using TARge25_Shop.Core.Dto;
 using TARge25_Shop.Core.ServiceInterface;
+using TARge25_Shop.Data;
 
 namespace TARge25_Shop.RealEstateTest
 {
@@ -128,6 +130,58 @@ namespace TARge25_Shop.RealEstateTest
             Assert.IsType<int>(result.RoomNumber);
             Assert.IsType<string>(result.Location);
             Assert.IsType<DateTime>(result.CreatedAt);
+        }
+
+        [Fact]
+        public async Task Should_DeleteRelatedImages_WhenDeleteRealEstate()
+        {
+            //arrange
+            var dto = MockRealEstateData();
+            var created = await Svc<IRealEstateServices>().Create(dto);
+            //Lisate ankeedi DB ja alles siis lisanduvad pildid ankeedile juurde
+            var db = Svc<TARge25_ShopContext>();
+            db.FileToDatabases.Add(new FileToDatabase
+            {
+                Id = Guid.NewGuid(),
+                RealEstateId = created.Id,
+                ImageTitle = "something.jpg",
+                ImageData = new byte[] { 1, 2, 3 }
+            });
+            await db.SaveChangesAsync();
+
+            //act
+            //Kustutatame ankeedi koos piltidega ära
+            await Svc<IRealEstateServices>().Delete((Guid)created.Id);
+
+            //Assert kontrolib kas see on ära kustutatud
+            var leftovers = db.FileToDatabases.Where(x => x.RealEstateId == created.Id).ToList();
+
+            Assert.Empty(leftovers);
+        }
+
+        [Theory]
+        [InlineData(55.3, 2, "Tallinn", "Appartment")]
+        [InlineData(120.0, 4, "Tartu", "House")]
+        public async Task Should_CreateRealEstate_WithProvidedValues(double area, int roomNumber, string location, string buildingType)
+        {
+            //Arrange
+            var dto = new RealEstateDto
+            {
+                Area = area,
+                RoomNumber = roomNumber,
+                Location = location,
+                BuildingType = buildingType
+            };
+
+            //Act
+            var result = await Svc<IRealEstateServices>().Create(dto);
+
+            //assert
+            Assert.NotNull(result);
+            Assert.Equal(area, result.Area);
+            Assert.Equal(roomNumber, result.RoomNumber);
+            Assert.Equal(buildingType, result.BuildingType);
+            Assert.InRange(result.RoomNumber, 1, 20);
         }
 
         private RealEstateDto MockRealEstateData()
