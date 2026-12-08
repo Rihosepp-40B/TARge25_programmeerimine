@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using TARge25_Shop.Core.Dto.Library;
 using TARge25_Shop.Core.ServiceInterface.ILibrary;
 using TARge25_Shop.Data;
+using TARge25_Shop.Models.Library;
 
 namespace TARge25_Shop.Controllers
 {
@@ -21,6 +23,32 @@ namespace TARge25_Shop.Controllers
         public IActionResult Index()
         {
             return View();
+        }
+
+        [HttpGet]
+        public IActionResult CreateBook()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateBook(BookCreateViewModel vm)
+        {
+            var dto = new BookDto
+            {
+                Title = vm.Title,
+                Author = vm.Author,
+                PublishedYear = vm.PublishedYear
+            };
+
+            var result = await _bookServices.Create(dto);
+
+            if (result == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }
