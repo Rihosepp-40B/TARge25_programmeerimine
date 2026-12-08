@@ -10,5 +10,8 @@ namespace TARge25_Shop.Models.Library
 
         // Navigatsiooniomadused
         public ICollection<Loan> Loans { get; set; }
+
+        // Reader seos teiste klassidega
+        // Üks lugeja võib olla seotud mitme laenutusega (Loans)
     }
 }

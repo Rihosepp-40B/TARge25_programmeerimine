@@ -10,5 +10,8 @@
 
         // Navigatsiooniomadused
         public ICollection<Loan> Loans { get; set; }
+
+        // Book seos teiste klassidega
+        // Üks raamat võib olla seotud mitme laenutusega (Loans)
     }
 }
