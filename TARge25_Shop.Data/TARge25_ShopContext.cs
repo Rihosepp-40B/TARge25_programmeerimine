@@ -32,6 +32,23 @@ namespace TARge25_Shop.Data
         public DbSet<Reader> Readers { get; set; }
         public DbSet<Loan> Loans { get; set; }
 
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // Book ja Loan seos (1 : mitu)
+            modelBuilder.Entity<Loan>()
+                .HasOne(l => l.Book)
+                .WithMany(b => b.Loans)
+                .HasForeignKey(l => l.BookId);
+
+            // Reader ja Loan seos (1 : mitu)
+            modelBuilder.Entity<Loan>()
+                .HasOne(l => l.Reader)
+                .WithMany(r => r.Loans)
+                .HasForeignKey(l => l.ReaderId);
+        }
+
         // Andmebaasi ühendus on seadistatud appsettings.json failis.
         // Program.cs loeb ConnectionStrings sektsioonist DefaultConnection väärtuse.
         // TARge25_ShopContext.cs failis on registreeritud andmebaasi loomine

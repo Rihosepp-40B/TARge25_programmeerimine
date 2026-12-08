@@ -9,7 +9,7 @@
         public bool IsAvailable { get; set; }
 
         // Navigatsiooniomadused
-        public ICollection<Loan> Loans { get; set; }
+        public ICollection<Loan> Loans { get; set; } = new List<Loan>();
 
         // Book seos teiste klassidega
         // Üks raamat võib olla seotud mitme laenutusega (Loans)

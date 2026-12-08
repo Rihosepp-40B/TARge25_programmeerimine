@@ -5,8 +5,8 @@
         public Guid Id { get; set; }
 
         // Võõrvõtmed
-        public string BookId { get; set; }
-        public string ReaderId { get; set; }
+        public Guid BookId { get; set; }
+        public Guid ReaderId { get; set; }
 
         // Laenutusega seotud kuupäevad
         public DateTime LoanDate { get; set; }

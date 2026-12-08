@@ -7,7 +7,7 @@
         public string Email { get; set; }
 
         // Navigatsiooniomadused
-        public ICollection<Loan> Loans { get; set; }
+        public ICollection<Loan> Loans { get; set; } = new List<Loan>();
 
         // Reader seos teiste klassidega
         // Üks lugeja võib olla seotud mitme laenutusega (Loans)
