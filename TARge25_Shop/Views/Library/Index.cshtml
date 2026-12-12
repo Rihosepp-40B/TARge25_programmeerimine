@@ -1,6 +1,67 @@
-﻿<div class="container">
-    <h2>Library</h2>
-    <div>
+﻿@model IEnumerable<TARge25_Shop.Models.Library.LibraryIndexViewModel>
+
+@{
+    int rowNumber = 1;
+}
+<div>
     <a asp-action="createbook" asp-controller="library" type="submit" class="btn btn-primary">+Book</a>
 </div>
+<div class="h1">
+    Library
 </div>
+<form asp-action="GetBooksBy" method="get">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th scope="col">Nr</th>
+                <th scope="col">Title</th>
+                <th scope="col">Author</th>
+                <th scope="col">Published year</th>
+                <th scope="col">Available</th>
+                <th scope="col"></th>
+            </tr>
+            <tr>
+                <td scope="col"></td>
+                <td scope="col"><input type="text" name="Title" value="@Context.Request.Query["Title"]" placeholder="Title" /></td>
+                <td scope="col"><input type="text" name="Author" value="@Context.Request.Query["Author"]" placeholder="Author" /></td>
+                <td scope="col"><input type="number" name="PublishedYear" value="@Context.Request.Query["PublishedYear"]" placeholder="Year" /></td>
+                <td scope="col">
+                    <select name="IsAvailable">
+                        <option value="">All</option>
+                        <option value="true" selected="@(Context.Request.Query["IsAvailable"] == "true")">True</option>
+                        <option value="false" selected="@(Context.Request.Query["IsAvailable"] == "false")">False</option>
+                    </select>
+                </td>
+                <td scope="col"><button class="btn btn-primary" type="submit">Search</button></td>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var book in Model)
+                {
+                    <tr>
+                        <td>@(rowNumber++)</td>
+                        <td>@book.Title</td>
+                        <td>@book.Author</td>
+                        <td>@book.PublishedYear</td>
+                        <td>@book.IsAvailable</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a asp-action="details" asp-route-id="@book.Id" class="btn btn-outline-primary">Details</a>
+                                <a asp-action="update" asp-route-id="@book.Id" class="btn btn-outline-primary">Update</a>
+                                <a asp-action="delete" asp-route-id="@book.Id" class="btn btn-outline-danger">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6">No books found/searched!</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</form>

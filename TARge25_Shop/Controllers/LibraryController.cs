@@ -50,5 +50,22 @@ namespace TARge25_Shop.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetBooksBy(BookDto dto)
+        {
+            var result = await _bookServices.GetBooksBy(dto);
+
+            var vm = result.Select(book => new LibraryIndexViewModel
+            {
+                Id = book.Id,
+                Title = book.Title,
+                Author = book.Author,
+                PublishedYear = book.PublishedYear,
+                IsAvailable = true
+            });
+
+            return View("Index", vm);
+        }
     }
 }
