@@ -33,6 +33,8 @@ namespace TARge25_Shop
 
             builder.Services.AddScoped<IBookServices, BookServices>();
 
+            builder.Services.AddScoped<IReaderServices, ReaderServices>();
+
             //On vaja alla laadida Microsoft.EntityFrameworkCore.SqlServer NuGet pakett,
             //et kasutada UseSqlServer meetodit
             builder.Services.AddDbContext<TARge25_ShopContext>(options =>

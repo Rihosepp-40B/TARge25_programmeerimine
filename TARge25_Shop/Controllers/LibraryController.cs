@@ -9,15 +9,18 @@ namespace TARge25_Shop.Controllers
     public class LibraryController : Controller
     {
         private readonly IBookServices _bookServices;
+        private readonly IReaderServices _readerServices;
         private readonly TARge25_ShopContext _context;
 
         public LibraryController
             (
                 IBookServices bookServices,
+                IReaderServices readerServices,
                 TARge25_ShopContext context
             )
         {
             _bookServices = bookServices;
+            _readerServices = readerServices;
             _context = context;
         }
         public IActionResult Index()
@@ -66,6 +69,31 @@ namespace TARge25_Shop.Controllers
             });
 
             return View("Index", vm);
+        }
+
+        [HttpGet]
+        public IActionResult CreateReader()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateReader(ReaderCreateViewModel vm)
+        {
+            var dto = new ReaderDto
+            {
+                FullName = vm.FullName,
+                Email = vm.Email
+            };
+
+            var result = await _readerServices.Create(dto);
+
+            if (result == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

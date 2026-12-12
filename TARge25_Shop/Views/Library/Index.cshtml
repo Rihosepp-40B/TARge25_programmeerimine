@@ -4,7 +4,11 @@
     int rowNumber = 1;
 }
 <div>
-    <a asp-action="createbook" asp-controller="library" type="submit" class="btn btn-primary">+Book</a>
+    <ul class="navbar-nav flex-grow-1 flex-row gap-2">
+        <li><a asp-action="createbook" asp-controller="library" type="submit" class="btn btn-primary">+Book</a></li>
+        <li><a asp-action="createreader" asp-controller="library" type="submit" class="btn btn-primary">+Reader</a></li>
+    </ul>
+    
 </div>
 <div class="h1">
     Library
