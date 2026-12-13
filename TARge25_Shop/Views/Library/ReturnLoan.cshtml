@@ -1,0 +1,60 @@
+﻿@model TARge25_Shop.Models.Library.LoanUpdateViewModel
+
+<h2>
+    Return book loan
+</h2>
+
+<form method="post" enctype="multipart/form-data">
+
+    <div class="form-group row">
+        <label asp-for="Id" class="col-sm-2 col-form-label"></label>
+        <div class="col-sm-10">
+            <input asp-for="Id" class="form-control-plaintext" readonly />
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <label asp-for="ReaderId" class="col-sm-2 col-form-label"></label>
+        <div class="col-sm-10">
+            <input asp-for="ReaderId" class="form-control-plaintext" readonly />
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <label asp-for="Reader" class="col-sm-2 col-form-label"></label>
+        <div class="col-sm-10">
+            <input asp-for="Reader" class="form-control-plaintext" readonly />
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <label asp-for="BookId" class="col-sm-2 col-form-label"></label>
+        <div class="col-sm-10">
+            <input asp-for="BookId" class="form-control-plaintext" readonly />
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <label asp-for="Title" class="col-sm-2 col-form-label"></label>
+        <div class="col-sm-10">
+            <input asp-for="Title" class="form-control-plaintext" readonly />
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <label asp-for="LoanDate" class="col-sm-2 col-form-label"></label>
+        <div class="col-sm-10">
+            <input asp-for="LoanDate" class="form-control-plaintext" readonly />
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <label asp-for="ReturnDate" class="col-sm-2 col-form-label"></label>
+        <div class="col-sm-10">
+            <input asp-for="ReturnDate" class="form-control-plaintext" readonly />
+        </div>
+    </div>
+
+    <input asp-action="returnloan" asp-controller="library" type="submit" class="btn btn-primary" value="Confirm return" />
+    <a asp-action="Loans" asp-controller="library" class="btn btn-secondary">Back to Loans</a>
+</form>

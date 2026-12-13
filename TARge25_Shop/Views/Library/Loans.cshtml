@@ -3,11 +3,14 @@
 @{
     int rowNumber = 1;
 }
-<div>
+<div class="d-sm-inline-flex justify-content-between flex-row gap-2">
     <ul class="navbar-nav flex-grow-1 flex-row gap-2">
         <li><a asp-action="createbook" asp-controller="library" type="submit" class="btn btn-primary">+Book</a></li>
         <li><a asp-action="createreader" asp-controller="library" type="submit" class="btn btn-primary">+Reader</a></li>
         <li><a asp-action="createloan" asp-controller="library" type="submit" class="btn btn-primary">+Loan</a></li>
+    </ul>
+    <ul class="navbar-nav flex-grow-1 justify-content-end flex-row gap-2" ">
+        <li><a asp-action="Index" asp-controller="library" class="btn btn-secondary">Books</a></li>
     </ul>
     
 </div>
@@ -62,10 +65,12 @@
                     <td>@loan.Reader</td>
                     <td>@loan.LoanDate</td>
                     <td>@loan.ReturnDate</td>
-                    <td>
-                        <div class="action-buttons">
-                            <a asp-action="details" asp-route-id="@loan.Id" class="btn btn-outline-primary">Details</a>
-                        </div>
+                    <td>@if (loan.ReturnDate == null)
+                        {
+                            <div class="action-buttons">
+                                <a asp-action="returnloan" asp-route-id="@loan.Id" class="btn btn-outline-primary">Return</a>                        
+                            </div>
+                        }
                     </td>
                 </tr>
             }

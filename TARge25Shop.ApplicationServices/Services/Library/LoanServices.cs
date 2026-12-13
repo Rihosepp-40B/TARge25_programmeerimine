@@ -40,5 +40,29 @@ namespace TARge25_Shop.ApplicationServices.Services.Library
 
             return loan;
         }
+
+        public async Task<Loan> Update(LoanDto dto)
+        {
+            Loan loan = new();
+
+            loan.Id = dto.Id;
+            loan.BookId = dto.BookId;
+            loan.ReaderId = dto.ReaderId;
+            loan.LoanDate = dto.LoanDate;
+            loan.ReturnDate = dto.ReturnDate;
+
+            _context.Loans.Update(loan);
+            await _context.SaveChangesAsync();
+
+            return loan;
+        }
+
+        public async Task<Loan> DetailAsync(Guid id)
+        {
+            var loan = await _context.Loans
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            return loan;
+        }
     }
 }

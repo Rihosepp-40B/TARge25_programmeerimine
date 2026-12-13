@@ -7,5 +7,7 @@ namespace TARge25_Shop.Core.ServiceInterface.ILibrary
     public interface ILoanServices
     {
         Task<Loan> Create(LoanDto dto);
+        Task<Loan> Update(LoanDto dto);
+        Task<Loan> DetailAsync(Guid id);
     }
 }

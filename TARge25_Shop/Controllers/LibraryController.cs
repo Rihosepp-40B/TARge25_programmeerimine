@@ -223,14 +223,14 @@ namespace TARge25_Shop.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Loans");
         }
 
         [HttpGet]
         public async Task<IActionResult> Loans(string title, Guid? id, bool? isReturned)
         {
             var query = _context.Loans
-                .OrderBy(book => book.LoanDate)
+                .OrderByDescending(book => book.LoanDate)
                     //.ThenByDescending(book => book.ReturnDate)
                 .Include(loan => loan.Book)
                 .Include(loan => loan.Reader)
@@ -275,5 +275,58 @@ namespace TARge25_Shop.Controllers
             return View(result);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ReturnLoan(Guid id)
+        {
+            var loan = await _loanServices.DetailAsync(id);
+
+            if (loan == null)
+            {
+                return NotFound();
+            }
+
+            var vm = new LoanUpdateViewModel();
+
+            vm.Id = loan.Id;
+            vm.BookId = loan.BookId;
+            vm.ReaderId = loan.ReaderId;
+            vm.LoanDate = loan.LoanDate;
+            vm.ReturnDate = DateTime.Now;
+
+            var book = await _context.Books.FirstOrDefaultAsync(b => b.Id == vm.BookId);
+
+            vm.Title = book.Title;
+
+            var reader = await _context.Readers.FirstOrDefaultAsync(r => r.Id == vm.ReaderId);
+
+            vm.Reader = reader.FullName;
+
+            return View(vm);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ReturnLoan(LoanUpdateViewModel vm)
+        {
+            var dto = new LoanDto
+            {
+                Id = vm.Id,
+                BookId = vm.BookId,
+                ReaderId = vm.ReaderId,
+                LoanDate = vm.LoanDate,
+                ReturnDate = DateTime.Now
+            };
+            var book = await _context.Books.FirstOrDefaultAsync(b => b.Id == dto.BookId);
+
+            var result = await _loanServices.Update(dto);
+            book.IsAvailable = true;
+
+            if (result == null)
+            {
+                return View();
+            }
+
+            return RedirectToAction("Loans");
+
+        }
     }
 }
