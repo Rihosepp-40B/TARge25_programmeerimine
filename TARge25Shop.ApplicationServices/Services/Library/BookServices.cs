@@ -57,5 +57,21 @@ namespace TARge25_Shop.ApplicationServices.Services.Library
 
             return await query.ToListAsync();
         }
+
+        public async Task<Book> Update(BookDto dto)
+        {
+            Book book = new();
+
+            book.Id = dto.id;
+            book.Title = dto.Title;
+            book.Author = dto.Author;
+            book.PublishedYear = dto.PublishedYear;
+            book.IsAvailable = (bool)dto.IsAvailable;
+
+            _context.Books.Update(book);
+            await _context.SaveChangesAsync();
+
+            return book;
+        }
     }
 }

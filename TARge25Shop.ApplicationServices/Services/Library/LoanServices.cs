@@ -1,4 +1,5 @@
-﻿using TARge25_Shop.Core.Domain.Library;
+﻿using Microsoft.EntityFrameworkCore;
+using TARge25_Shop.Core.Domain.Library;
 using TARge25_Shop.Core.Dto.Library;
 using TARge25_Shop.Core.ServiceInterface.ILibrary;
 using TARge25_Shop.Data;
@@ -22,6 +23,17 @@ namespace TARge25_Shop.ApplicationServices.Services.Library
             loan.BookId = dto.BookId;
             loan.ReaderId = dto.ReaderId;
             loan.LoanDate = DateTime.Now;
+
+            var book = await _context.Books.FirstOrDefaultAsync(b => b.Id == dto.BookId);
+
+            var reader = await _context.Readers.FirstOrDefaultAsync(r => r.Id == dto.ReaderId);
+
+            if(book == null || reader == null)
+            {
+                return null;
+            }
+
+            book.IsAvailable = false;
 
             await _context.Loans.AddAsync(loan);
             await _context.SaveChangesAsync();
