@@ -17,6 +17,9 @@ namespace TARge25_Shop.Core.Dto.Library
 
         // Navigatsiooniomadused 
         public Book Book { get; set; }
+
+        public string BookTitle { get; set; }
         public Reader Reader { get; set; }
+        public string ReaderName { get; set; }
     }
 }

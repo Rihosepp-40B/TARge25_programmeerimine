@@ -66,5 +66,51 @@ namespace TARge25_Shop.ApplicationServices.Services.Library
             return result;
                 
         }
+
+        public async Task<List<BookDto>> GetBooksAsync(BookDto dto)
+        {
+            IQueryable<Book> query = _context.Books;
+
+            if (!string.IsNullOrEmpty(dto.Title))
+                query = query.Where(book => book.Title.Contains(dto.Title));
+
+            if (!string.IsNullOrEmpty(dto.Author))
+                query = query.Where(book => book.Author.Contains(dto.Author));
+
+            if (dto.PublishedYear > 0)
+                query = query.Where(book => book.PublishedYear == dto.PublishedYear);
+
+            if (dto.IsAvailable.HasValue)
+                query = query.Where(book => book.IsAvailable == dto.IsAvailable.Value);
+
+            var result = await query.Select(book => new BookDto
+            {
+                Id = book.Id,
+                Title = book.Title,
+                Author = book.Author,
+                PublishedYear = book.PublishedYear,
+                IsAvailable = book.IsAvailable
+            }).ToListAsync();
+
+            return result;
+        }
+
+        public async Task<List<BookDto>> SearchAsync(string query)
+        {
+            var books = await _context.Books
+                .Where(book => book.Title.Contains(query) || book.Author.Contains(query))
+                .Where(book => book.IsAvailable.Equals(true))
+                .Take(10)
+                .Select(book => new BookDto
+                { 
+                    Id = book.Id,
+                    Title = book.Title, 
+                    PublishedYear = book.PublishedYear, 
+                    Author = book.Author 
+                })
+                .ToListAsync();
+
+            return books;
+        }
     }
 }

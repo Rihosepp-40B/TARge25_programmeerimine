@@ -1,11 +1,7 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using TARge25_Shop.Core.Domain.Library;
+﻿using Microsoft.AspNetCore.Mvc;
 using TARge25_Shop.Core.Dto.Library;
 using TARge25_Shop.Core.ServiceInterface.ILibrary;
 using TARge25_Shop.Data;
-using TARge25_Shop.Models.Kindergarten;
 using TARge25_Shop.Models.Library;
 
 namespace TARge25_Shop.Controllers
@@ -15,31 +11,29 @@ namespace TARge25_Shop.Controllers
         private readonly IBookServices _bookServices;
         private readonly IReaderServices _readerServices;
         private readonly ILoanServices _loanServices;
-        private readonly TARge25_ShopContext _context;
 
         public LibraryController
             (
                 IBookServices bookServices,
                 IReaderServices readerServices,
-                ILoanServices loanServices,
-                TARge25_ShopContext context
+                ILoanServices loanServices
             )
         {
             _bookServices = bookServices;
             _readerServices = readerServices;
             _loanServices = loanServices;
-            _context = context;
         }
-        public IActionResult Index()
+        public async Task <IActionResult> Index()
         {
-            var vm = _context.Books
-                .Select(book => new LibraryIndexViewModel
+            var dto = new BookDto();
+            var books = await _bookServices.GetBooksAsync(dto);
+            var vm = books.Select(book => new LibraryIndexViewModel
             {
                 Id = book.Id,
                 Title = book.Title,
                 Author = book.Author,
                 PublishedYear = book.PublishedYear,
-                IsAvailable = book.IsAvailable
+                IsAvailable = (bool)book.IsAvailable
             });
             return View(vm);
         }
@@ -73,37 +67,15 @@ namespace TARge25_Shop.Controllers
         [HttpGet]
         public async Task<IActionResult> GetBooksBy(BookDto dto)
         {
-            IQueryable<Book> query = _context.Books;
+            var books = await _bookServices.GetBooksAsync(dto);
 
-            if (!string.IsNullOrEmpty(dto.Title))
-            {
-                query = query.Where(book => book.Title.Contains(dto.Title));
-            }
-
-            if (!string.IsNullOrEmpty(dto.Author))
-            {
-                query = query.Where(book => book.Author.Contains(dto.Author));
-            }
-
-            if (dto.PublishedYear > 0)
-            {
-                query = query.Where(book => book.PublishedYear == dto.PublishedYear);
-            }
-
-            if (dto.IsAvailable.HasValue)
-            {
-                query = query.Where(book => book.IsAvailable == dto.IsAvailable.Value);
-            }
-
-            var result = await query.ToListAsync();
-
-            var vm = result.Select(book => new LibraryIndexViewModel
+            var vm = books.Select(book => new LibraryIndexViewModel
             {
                 Id = book.Id,
                 Title = book.Title,
                 Author = book.Author,
                 PublishedYear = book.PublishedYear,
-                IsAvailable = book.IsAvailable
+                IsAvailable = (bool)book.IsAvailable,
             });
 
             return View("Index", vm);
@@ -230,15 +202,17 @@ namespace TARge25_Shop.Controllers
             if (string.IsNullOrWhiteSpace(query))
                 return Json(new List<object>());
 
-            var readers = await _context.Readers
-                .Where(reader => reader.FullName.Contains(query))
-                .Select(reader => new { id = reader.Id, label = reader.FullName, label2 = reader.Email})
-                .Take(10)
-                .ToListAsync();
+            var readers = await _readerServices.SearchAsync(query);
 
-            return Json(readers);
+            var result = readers.Select(reader => new
+            {
+                id = reader.Id,
+                label = reader.FullName,
+                label2 = reader.Email
+            });
+
+            return Json(result);
         }
-
 
         [HttpGet]
         public async Task<IActionResult> SearchBooks(string query)
@@ -246,14 +220,17 @@ namespace TARge25_Shop.Controllers
             if (string.IsNullOrWhiteSpace(query))
                 return Json(new List<object>());
 
-            var books = await _context.Books
-                .Where(book => book.Title.Contains(query) || book.Author.Contains(query))
-                .Where(book => book.IsAvailable.Equals(true))
-                .Select(book => new { id = book.Id, label = book.Title, label2 = book.PublishedYear, label3 = book.Author })
-                .Take(10)
-                .ToListAsync();
+            var books = await _bookServices.SearchAsync(query);
 
-            return Json(books);
+            var result = books.Select(book => new
+            {
+                id = book.Id,
+                label = book.Title,
+                label2 = book.PublishedYear,
+                label3 = book.Author
+            });
+
+            return Json(result);
         }
 
         [HttpPost]
@@ -280,37 +257,9 @@ namespace TARge25_Shop.Controllers
         [HttpGet]
         public async Task<IActionResult> Loans(string title, Guid? id, bool? isReturned)
         {
-            var query = _context.Loans
-                .OrderByDescending(book => book.LoanDate)
-                    //.ThenByDescending(book => book.ReturnDate)
-                .Include(loan => loan.Book)
-                .Include(loan => loan.Reader)
-                .AsQueryable();
+            var loans = await _loanServices.GetLoansAsync(title, id, isReturned);
 
-            if (isReturned.HasValue)
-            {
-                if (isReturned.Value == true)
-                {
-                    query = query.Where(loan => loan.ReturnDate != null);
-                } 
-                else
-                {
-                    query = query.Where(loan => loan.ReturnDate == null);
-                }
-            }
-
-            if (id.HasValue && id.Value != Guid.Empty)
-            {
-                query = query.Where(loan => loan.ReaderId == id.Value);
-            }
-
-            if (!string.IsNullOrWhiteSpace(title))
-            {
-                query = query.Where(loan => loan.Book.Title.Contains(title));
-            }
-
-            var result = await query
-                .Select(loan => new LoansViewModel
+            var result = loans.Select(loan => new LoansViewModel
                 {
                     Id = loan.Id,
                     BookId = loan.BookId,
@@ -318,10 +267,9 @@ namespace TARge25_Shop.Controllers
                     LoanDate = loan.LoanDate,
                     ReturnDate = loan.ReturnDate,
 
-                    Title = loan.Book.Title,
-                    Reader = loan.Reader.FullName
-                })
-                .ToListAsync();
+                    Title = loan.BookTitle,
+                    Reader = loan.ReaderName
+                }).ToList();
 
             return View(result);
         }
@@ -344,13 +292,8 @@ namespace TARge25_Shop.Controllers
             vm.LoanDate = loan.LoanDate;
             vm.ReturnDate = DateTime.Now;
 
-            var book = await _context.Books.FirstOrDefaultAsync(b => b.Id == vm.BookId);
-
-            vm.Title = book.Title;
-
-            var reader = await _context.Readers.FirstOrDefaultAsync(r => r.Id == vm.ReaderId);
-
-            vm.Reader = reader.FullName;
+            vm.Title = loan.Book.Title;
+            vm.Reader = loan.Reader.FullName;
 
             return View(vm);
         }
@@ -366,18 +309,16 @@ namespace TARge25_Shop.Controllers
                 LoanDate = vm.LoanDate,
                 ReturnDate = DateTime.Now
             };
-            var book = await _context.Books.FirstOrDefaultAsync(b => b.Id == dto.BookId);
 
-            var result = await _loanServices.Update(dto);
-            book.IsAvailable = true;
+            var result = await _loanServices.ReturnLoanAsync(dto);
+            
 
             if (result == null)
             {
-                return View();
+                return View(vm);
             }
 
             return RedirectToAction("Loans");
-
         }
     }
 }

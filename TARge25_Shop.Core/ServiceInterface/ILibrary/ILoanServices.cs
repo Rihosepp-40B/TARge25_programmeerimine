@@ -9,5 +9,7 @@ namespace TARge25_Shop.Core.ServiceInterface.ILibrary
         Task<Loan> Create(LoanDto dto);
         Task<Loan> Update(LoanDto dto);
         Task<Loan> DetailAsync(Guid id);
+        Task<List<LoanDto>> GetLoansAsync(string title, Guid? readerId, bool? isReturned);
+        Task<Loan> ReturnLoanAsync(LoanDto dto);
     }
 }

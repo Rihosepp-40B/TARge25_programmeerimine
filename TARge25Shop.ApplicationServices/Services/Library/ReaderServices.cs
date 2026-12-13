@@ -2,6 +2,7 @@
 using TARge25_Shop.Core.Dto.Library;
 using TARge25_Shop.Core.ServiceInterface.ILibrary;
 using TARge25_Shop.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace TARge25_Shop.ApplicationServices.Services.Library
 {
@@ -26,6 +27,21 @@ namespace TARge25_Shop.ApplicationServices.Services.Library
             await _context.SaveChangesAsync();
 
             return reader;
+        }
+
+        public async Task<List<ReaderDto>> SearchAsync(string query)
+        {
+            var readers = await _context.Readers
+                .Where(reader => reader.FullName.Contains(query))
+                .Take(10)
+                .Select(reader => new ReaderDto
+                {
+                    Id = reader.Id,
+                    FullName = reader.FullName,
+                    Email = reader.Email
+                }).ToListAsync();
+
+            return readers;
         }
     }
 }
