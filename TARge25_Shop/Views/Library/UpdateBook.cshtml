@@ -6,6 +6,7 @@
 
 <form method="post" enctype="multipart/form-data">
     <input asp-for="Id" type="hidden" />
+    <input asp-for="IsAvailable" type="hidden" />
 
     <div class="form-group row">
         <label asp-for="Title" class="col-sm-2 col-from-label"></label>
@@ -31,7 +32,7 @@
     <div class="form-group row">
         <label asp-for="IsAvailable" class="col-sm-2 col-from-label"></label>
         <div class="col-sm-10">
-            <input disabled asp-for="IsAvailable" class="form-control" />
+            <p class="form-control-plaintext">@Model.IsAvailable</p>
         </div>
     </div>
 
