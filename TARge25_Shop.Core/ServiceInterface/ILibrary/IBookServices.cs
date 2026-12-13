@@ -6,6 +6,5 @@ namespace TARge25_Shop.Core.ServiceInterface.ILibrary
     public interface IBookServices
     {
         Task<Book> Create(BookDto dto);
-        Task<List<Book>> GetBooksBy(BookDto dto);
     }
 }

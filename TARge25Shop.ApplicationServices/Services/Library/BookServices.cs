@@ -31,33 +31,6 @@ namespace TARge25_Shop.ApplicationServices.Services.Library
             return book;
         }
 
-        public async Task<List<Book>> GetBooksBy(BookDto dto)
-        {
-            IQueryable<Book> query = _context.Books;
-
-            if (!string.IsNullOrEmpty(dto.Title))
-            {
-                query = query.Where(book => book.Title == dto.Title);
-            }
-
-            if (!string.IsNullOrEmpty(dto.Author))
-            {
-                query = query.Where(book => book.Author == dto.Author);
-            }
-
-            if (dto.PublishedYear > 0)
-            {
-                query = query.Where(book => book.PublishedYear == dto.PublishedYear);
-            }
-
-            if (dto.IsAvailable.HasValue)
-            {
-                query = query.Where(book => book.IsAvailable == dto.IsAvailable.Value);
-            }
-
-            return await query.ToListAsync();
-        }
-
         public async Task<Book> Update(BookDto dto)
         {
             Book book = new();
@@ -72,6 +45,6 @@ namespace TARge25_Shop.ApplicationServices.Services.Library
             await _context.SaveChangesAsync();
 
             return book;
-        }
+        } 
     }
 }

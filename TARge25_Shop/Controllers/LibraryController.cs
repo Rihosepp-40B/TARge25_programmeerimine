@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using TARge25_Shop.Core.Domain.Library;
 using TARge25_Shop.Core.Dto.Library;
 using TARge25_Shop.Core.ServiceInterface.ILibrary;
 using TARge25_Shop.Data;
@@ -61,7 +62,29 @@ namespace TARge25_Shop.Controllers
         [HttpGet]
         public async Task<IActionResult> GetBooksBy(BookDto dto)
         {
-            var result = await _bookServices.GetBooksBy(dto);
+            IQueryable<Book> query = _context.Books;
+
+            if (!string.IsNullOrEmpty(dto.Title))
+            {
+                query = query.Where(book => book.Title.Contains(dto.Title));
+            }
+
+            if (!string.IsNullOrEmpty(dto.Author))
+            {
+                query = query.Where(book => book.Author.Contains(dto.Author));
+            }
+
+            if (dto.PublishedYear > 0)
+            {
+                query = query.Where(book => book.PublishedYear == dto.PublishedYear);
+            }
+
+            if (dto.IsAvailable.HasValue)
+            {
+                query = query.Where(book => book.IsAvailable == dto.IsAvailable.Value);
+            }
+
+            var result = await query.ToListAsync();
 
             var vm = result.Select(book => new LibraryIndexViewModel
             {
@@ -73,6 +96,14 @@ namespace TARge25_Shop.Controllers
             });
 
             return View("Index", vm);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Update(Guid id)
+        {
+            var book = await _bookServices.DetailAsync(id);
+
+            return null;
         }
 
         [HttpGet]
