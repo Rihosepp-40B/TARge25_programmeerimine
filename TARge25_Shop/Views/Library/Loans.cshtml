@@ -1,0 +1,79 @@
+﻿@model IEnumerable<TARge25_Shop.Models.Library.LoansViewModel>
+
+@{
+    int rowNumber = 1;
+}
+<div>
+    <ul class="navbar-nav flex-grow-1 flex-row gap-2">
+        <li><a asp-action="createbook" asp-controller="library" type="submit" class="btn btn-primary">+Book</a></li>
+        <li><a asp-action="createreader" asp-controller="library" type="submit" class="btn btn-primary">+Reader</a></li>
+        <li><a asp-action="createloan" asp-controller="library" type="submit" class="btn btn-primary">+Loan</a></li>
+    </ul>
+    
+</div>
+<div class="h1">
+    Library: Loans
+</div>
+<form method="get">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th scope="col">Nr</th>
+                <th scope="col">Title</th>
+                <th scope="col">Reader</th>
+                <th scope="col">Loan Date</th>
+                <th scope="col">Return Date</th>
+                <th scope="col"></th>
+            </tr>
+            <tr>
+                <td scope="col"></td>
+                <td scope="col"><input type="text" name="Title" value="@Context.Request.Query["Title"]" class="form-control" placeholder="Title" /></td>
+                <td scope="col">
+                    <input type="text"
+                        id="readerSearch"
+                        value="@Context.Request.Query["Reader"]"
+                        class="form-control"
+                        placeholder="Reader"
+                        autocomplete="off" />
+                    <input type="hidden"
+                        id="selectedReaderId"
+                        name="Id"
+                        value="@Context.Request.Query["Id"]" />
+                    <ul id="readerResults" class="list-group mt-1"></ul>
+                </td>
+                <td scope="col"></td>
+                <td scope="col">
+
+                    <select name="IsReturned">
+                        <option value="">All</option>
+                        <option value="true" selected="@(Context.Request.Query["IsReturned"] == "true")">Returned</option>
+                        <option value="false" selected="@(Context.Request.Query["IsReturned"] == "false")">Not returned</option>
+                    </select>
+                </td>
+                <td scope="col"><button class="btn btn-primary" type="submit">Search</button></td>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var loan in Model)
+            {
+                <tr>
+                    <td>@(rowNumber++)</td>
+                    <td>@loan.Title</td>
+                    <td>@loan.Reader</td>
+                    <td>@loan.LoanDate</td>
+                    <td>@loan.ReturnDate</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a asp-action="details" asp-route-id="@loan.Id" class="btn btn-outline-primary">Details</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</form>
+@section Scripts {
+    <script>
+        setupAutocomplete('readerSearch', 'readerResults', 'selectedReaderId', '/Library/SearchReaders')
+    </script>
+}

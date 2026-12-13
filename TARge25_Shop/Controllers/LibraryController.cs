@@ -158,5 +158,55 @@ namespace TARge25_Shop.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Loans(string title, Guid? id, bool? isReturned)
+        {
+            var query = _context.Loans
+                .OrderBy(book => book.LoanDate)
+                    //.ThenByDescending(book => book.ReturnDate)
+                .Include(loan => loan.Book)
+                .Include(loan => loan.Reader)
+                .AsQueryable();
+
+            if (isReturned.HasValue)
+            {
+                if (isReturned.Value == true)
+                {
+                    query = query.Where(loan => loan.ReturnDate != null);
+                } 
+                else
+                {
+                    query = query.Where(loan => loan.ReturnDate == null);
+                }
+            }
+
+            if (id.HasValue && id.Value != Guid.Empty)
+            {
+                query = query.Where(loan => loan.ReaderId == id.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(title))
+            {
+                query = query.Where(loan => loan.Book.Title.Contains(title));
+            }
+
+            var result = await query
+                .Select(loan => new LoansViewModel
+                {
+                    Id = loan.Id,
+                    BookId = loan.BookId,
+                    ReaderId = loan.ReaderId,
+                    LoanDate = loan.LoanDate,
+                    ReturnDate = loan.ReturnDate,
+
+                    Title = loan.Book.Title,
+                    Reader = loan.Reader.FullName
+                })
+                .ToListAsync();
+
+            return View(result);
+        }
+
     }
 }
