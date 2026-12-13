@@ -99,11 +99,47 @@ namespace TARge25_Shop.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Update(Guid id)
+        public async Task<IActionResult> UpdateBook(Guid id)
         {
             var book = await _bookServices.DetailAsync(id);
 
-            return null;
+            if (book == null)
+            {
+                return NotFound();
+            }
+
+            var vm = new BookUpdateViewModel();
+
+            vm.Id = book.Id;
+            vm.Title = book.Title;
+            vm.Author = book.Author;
+            vm.PublishedYear = book.PublishedYear;
+            vm.IsAvailable = book.IsAvailable;
+
+            return View(vm);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateBook(BookUpdateViewModel vm)
+        {
+            var dto = new BookDto
+            {
+                Id = vm.Id,
+                Title = vm.Title,
+                Author = vm.Author,
+                PublishedYear = vm.PublishedYear,
+                IsAvailable = vm.IsAvailable
+            };
+
+            var result = await _bookServices.Update(dto);
+
+            if (result == null)
+            {
+                return View();
+            }
+
+            return View("Index");
+
         }
 
         [HttpGet]

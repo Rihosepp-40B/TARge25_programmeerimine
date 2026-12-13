@@ -35,7 +35,7 @@ namespace TARge25_Shop.ApplicationServices.Services.Library
         {
             Book book = new();
 
-            book.Id = dto.id;
+            book.Id = dto.Id;
             book.Title = dto.Title;
             book.Author = dto.Author;
             book.PublishedYear = dto.PublishedYear;
@@ -45,6 +45,15 @@ namespace TARge25_Shop.ApplicationServices.Services.Library
             await _context.SaveChangesAsync();
 
             return book;
-        } 
+        }
+
+        public async Task<Book> DetailAsync(Guid id)
+        {
+            var book = await _context.Books
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            return book;
+        }
+ 
     }
 }

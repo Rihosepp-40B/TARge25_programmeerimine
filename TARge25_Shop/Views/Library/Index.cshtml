@@ -3,13 +3,13 @@
 @{
     int rowNumber = 1;
 }
-<div>
+<div class="d-sm-inline-flex justify-content-between flex-row gap-2">
     <ul class="navbar-nav flex-grow-1 flex-row gap-2">
         <li><a asp-action="createbook" asp-controller="library" type="submit" class="btn btn-primary">+Book</a></li>
         <li><a asp-action="createreader" asp-controller="library" type="submit" class="btn btn-primary">+Reader</a></li>
         <li><a asp-action="createloan" asp-controller="library" type="submit" class="btn btn-primary">+Loan</a></li>
     </ul>
-    <ul class="navbar-nav flex-grow-1 flex-row gap-2">
+    <ul class="navbar-nav flex-grow-1 justify-content-end flex-row gap-2" ">
         <li><a asp-action="loans" asp-controller="library" type="submit" class="btn btn-primary">Loans</a></li>
     </ul>
     
@@ -57,7 +57,7 @@
                         <td>
                             <div class="action-buttons">
                                 <a asp-action="details" asp-route-id="@book.Id" class="btn btn-outline-primary">Details</a>
-                                <a asp-action="update" asp-route-id="@book.Id" class="btn btn-outline-primary">Update</a>
+                                <a asp-action="updatebook" asp-route-id="@book.Id" class="btn btn-outline-primary">Update</a>
                                 <a asp-action="delete" asp-route-id="@book.Id" class="btn btn-outline-danger">Delete</a>
                             </div>
                         </td>

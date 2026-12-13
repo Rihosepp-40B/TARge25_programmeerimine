@@ -6,5 +6,7 @@ namespace TARge25_Shop.Core.ServiceInterface.ILibrary
     public interface IBookServices
     {
         Task<Book> Create(BookDto dto);
+        Task<Book> Update(BookDto dto);
+        Task<Book> DetailAsync(Guid id);
     }
 }
