@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TARge25_Shop.Core.Domain.Library;
 using TARge25_Shop.Core.Dto.Library;
 using TARge25_Shop.Core.ServiceInterface.ILibrary;
 using TARge25_Shop.Data;
+using TARge25_Shop.Models.Kindergarten;
 using TARge25_Shop.Models.Library;
 
 namespace TARge25_Shop.Controllers
@@ -30,7 +32,16 @@ namespace TARge25_Shop.Controllers
         }
         public IActionResult Index()
         {
-            return View();
+            var vm = _context.Books
+                .Select(book => new LibraryIndexViewModel
+            {
+                Id = book.Id,
+                Title = book.Title,
+                Author = book.Author,
+                PublishedYear = book.PublishedYear,
+                IsAvailable = book.IsAvailable
+            });
+            return View(vm);
         }
 
         [HttpGet]
@@ -140,6 +151,46 @@ namespace TARge25_Shop.Controllers
 
             return View("Index");
 
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DeleteBook(Guid Id)
+        {
+            var book = await _bookServices.DetailAsync(Id);
+
+            if (book == null)
+            {
+                return NotFound();
+            }
+
+            var vm = new BookDeleteViewModel();
+
+            vm.Id = book.Id;
+            vm.Title = book.Title;
+            vm.Author = book.Author;
+            vm.PublishedYear = book.PublishedYear;
+            vm.IsAvailable = book.IsAvailable;
+
+            if (!book.IsAvailable)
+            {
+                TempData["ErrorMessage"] = "Book has active loans!!";
+                return RedirectToAction("Index");
+            }
+
+            return View(vm);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteBookConfirmation(Guid Id)
+        {
+            var book = await _bookServices.Delete(Id);
+
+            if (book == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]

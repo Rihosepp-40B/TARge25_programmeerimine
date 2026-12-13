@@ -8,5 +8,6 @@ namespace TARge25_Shop.Core.ServiceInterface.ILibrary
         Task<Book> Create(BookDto dto);
         Task<Book> Update(BookDto dto);
         Task<Book> DetailAsync(Guid id);
+        Task<Book> Delete(Guid id);
     }
 }

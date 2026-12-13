@@ -54,6 +54,17 @@ namespace TARge25_Shop.ApplicationServices.Services.Library
 
             return book;
         }
- 
+        
+        public async Task<Book> Delete(Guid id)
+        {
+            var result = await DetailAsync(id);
+
+            _context.Books.Remove(result);
+            
+            await _context.SaveChangesAsync();
+
+            return result;
+                
+        }
     }
 }

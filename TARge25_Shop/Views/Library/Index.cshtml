@@ -56,9 +56,8 @@
                         <td>@book.IsAvailable</td>
                         <td>
                             <div class="action-buttons">
-                                <a asp-action="details" asp-route-id="@book.Id" class="btn btn-outline-primary">Details</a>
                                 <a asp-action="updatebook" asp-route-id="@book.Id" class="btn btn-outline-primary">Update</a>
-                                <a asp-action="delete" asp-route-id="@book.Id" class="btn btn-outline-danger">Delete</a>
+                                <a asp-action="deletebook" asp-route-id="@book.Id" class="btn btn-outline-danger">Delete</a>
                             </div>
                         </td>
                     </tr>
@@ -73,3 +72,29 @@
         </tbody>
     </table>
 </form>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="errorModalLabel">Unable to delete a book!</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">@TempData["ErrorMessage"]</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var errorModal = new bootstrap.Modal(document.getElementById('errorModal'));
+        errorModal.show();
+    });
+</script>
