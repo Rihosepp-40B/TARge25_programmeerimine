@@ -1,0 +1,80 @@
+﻿@model TARge25_Shop.Models.Library.LoanCreateViewModel
+
+<h2>
+    Add book loan
+</h2>
+
+<form method="post" enctype="multipart/form-data">
+
+    <input type="hidden" asp-for="ReaderId" id="selectedReaderId" />
+    <input type="hidden" asp-for="BookId" id="selectedBookId" />
+    <input type="hidden" asp-for="LoanDate" />
+    <input type="hidden" asp-for="ReturnDate" />
+
+    <div class="form-group row">
+        <label asp-for="Reader" class="col-sm-2 col-from-label"></label>
+        <div class="col-sm-10">
+            <input type="text" id="readerSearch" class="form-control" placeholder="Name" autocomplete="off" />
+        </div>
+        <ul id="readerResults" class="list-group mt-1"></ul>
+    </div>
+
+    <div class="form-group row">
+        <label asp-for="Book" class="col-sm-2 col-from-label"></label>
+        <div class="col-sm-10">
+            <input type="text" id="bookSearch" class="form-control" placeholder="Title or author" autocomplete="off" />
+        </div>
+        <ul id="bookResults" class="list-group mt-1"></ul>
+    </div>
+
+    <input asp-action="createloan" asp-controller="library" type="submit" class="btn btn-primary" value="Add loan" />
+    <a asp-action="Index" asp-controller="library" class="btn btn-secondary">Back to List</a>
+</form>
+
+@section Scripts {
+    <script>
+        function setupAutocomplete(inputId, resultId, hiddenInputId, endpointUrl)
+        {
+            const input = document.getElementById(inputId);
+            const result = document.getElementById(resultId);
+            const hiddenInput = document.getElementById(hiddenInputId);
+
+            input.addEventListener('input', async function () {
+                const query = this.value.trim();
+                hiddenInput.value = '';
+
+                if (query.length < 2) {
+                    result.innerHTML = '';
+                    return;
+                }
+
+                const response = await fetch(`${endpointUrl}?query=${encodeURIComponent(query)}`);
+                const items = await response.json();
+
+                result.innerHTML = '';
+                items.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item list-group-item-action';
+                    li.style.cursor = 'pointer';
+                    const list = [item.label, item.label2, item.label3];
+                    const resultString = list
+                        .filter(element => element != null)
+                        .join(" - ");
+                    li.textContent = resultString
+
+                    // Kui klikida tulemusele
+                    li.addEventListener('click', () => {
+                        input.value = resultString;
+                        hiddenInput.value = item.id;
+                        result.innerHTML = '';
+                    });
+
+                    result.appendChild(li);
+                });
+            });
+        }
+
+        setupAutocomplete('readerSearch', 'readerResults', 'selectedReaderId', '/Library/SearchReaders')
+        setupAutocomplete('bookSearch', 'bookResults', 'selectedBookId', '/Library/SearchBooks')
+    </script>
+}

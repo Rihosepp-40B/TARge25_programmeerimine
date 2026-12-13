@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using TARge25_Shop.Core.Dto.Library;
 using TARge25_Shop.Core.ServiceInterface.ILibrary;
 using TARge25_Shop.Data;
@@ -10,17 +12,20 @@ namespace TARge25_Shop.Controllers
     {
         private readonly IBookServices _bookServices;
         private readonly IReaderServices _readerServices;
+        private readonly ILoanServices _loanServices;
         private readonly TARge25_ShopContext _context;
 
         public LibraryController
             (
                 IBookServices bookServices,
                 IReaderServices readerServices,
+                ILoanServices loanServices,
                 TARge25_ShopContext context
             )
         {
             _bookServices = bookServices;
             _readerServices = readerServices;
+            _loanServices = loanServices;
             _context = context;
         }
         public IActionResult Index()
@@ -65,7 +70,7 @@ namespace TARge25_Shop.Controllers
                 Title = book.Title,
                 Author = book.Author,
                 PublishedYear = book.PublishedYear,
-                IsAvailable = true
+                IsAvailable = book.IsAvailable
             });
 
             return View("Index", vm);
@@ -87,6 +92,65 @@ namespace TARge25_Shop.Controllers
             };
 
             var result = await _readerServices.Create(dto);
+
+            if (result == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public IActionResult CreateLoan()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> SearchReaders(string query)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return Json(new List<object>());
+
+            var readers = await _context.Readers
+                .Where(reader => reader.FullName.Contains(query))
+                .Select(reader => new { id = reader.Id, label = reader.FullName, label2 = reader.Email})
+                .Take(10)
+                .ToListAsync();
+
+            return Json(readers);
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> SearchBooks(string query)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return Json(new List<object>());
+
+            var books = await _context.Books
+                .Where(book => book.Title.Contains(query) || book.Author.Contains(query))
+                .Where(book => book.IsAvailable.Equals(true))
+                .Select(book => new { id = book.Id, label = book.Title, label2 = book.PublishedYear, label3 = book.Author })
+                .Take(10)
+                .ToListAsync();
+
+            return Json(books);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateLoan(LoanCreateViewModel vm)
+        {
+            var dto = new LoanDto
+            {
+                Id = Guid.NewGuid(),
+                BookId = vm.BookId,
+                ReaderId = vm.ReaderId,
+                LoanDate = DateTime.Now,
+            };
+
+            var result = await _loanServices.Create(dto);
 
             if (result == null)
             {
