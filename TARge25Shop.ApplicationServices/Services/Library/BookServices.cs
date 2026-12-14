@@ -58,8 +58,11 @@ namespace TARge25_Shop.ApplicationServices.Services.Library
         public async Task<Book> Delete(Guid id)
         {
             var result = await DetailAsync(id);
-
-            _context.Books.Remove(result);
+            if (!result.IsAvailable)
+            {
+                return null;
+            }
+                _context.Books.Remove(result);
             
             await _context.SaveChangesAsync();
 
