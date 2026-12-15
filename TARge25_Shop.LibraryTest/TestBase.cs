@@ -10,7 +10,7 @@ using TARge25_Shop.LibraryTest.Mock;
 
 namespace TARge25_Shop.LibraryTest
 {
-    public abstract class TestBase
+    public abstract class TestBase : IDisposable
     {
         protected IServiceProvider serviceProvider { get; set; }
 
@@ -58,7 +58,16 @@ namespace TARge25_Shop.LibraryTest
 
         public void Dispose()
         {
+            using (var scope = serviceProvider.CreateScope())
+            {
+                var context = scope.ServiceProvider.GetService<TARge25_ShopContext>();
+                context?.Database.EnsureDeleted();
+            }
 
+            if (serviceProvider is IDisposable disposable)
+            {
+                disposable.Dispose();
+            }
         }
     }
 }
