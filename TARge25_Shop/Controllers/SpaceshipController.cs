@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TARge25_Shop.Core.Dto;
 using TARge25_Shop.Core.ServiceInterface;
@@ -7,6 +8,7 @@ using TARge25_Shop.Models.Spaceship;
 
 namespace TARge25_Shop.Controllers
 {
+    [Authorize]
     public class SpaceshipController : Controller
     {
         private readonly ISpaceshipServices _spaceshipServices;

@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using TARge25_Shop.Core.Dto;
 using TARge25_Shop.Core.ServiceInterface;
 using TARge25_Shop.Models.Email;
 
 namespace TARge25_Shop.Controllers
 {
+    [Authorize]
     public class EmailController : Controller
     {
         //Konstruktor

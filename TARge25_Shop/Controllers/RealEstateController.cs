@@ -1,14 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TARge25_Shop.Core.Dto;
 using TARge25_Shop.Core.ServiceInterface;
 using TARge25_Shop.Data;
 using TARge25_Shop.Models.RealEstate;
-using TARge25_Shop.Models.Spaceship;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace TARge25_Shop.Controllers
 {
+    [Authorize]
+    // Kui soovid ainult teatud rolliga isikutele ligipääsu
+    //[Authorize(Roles = "Admin")]
     public class RealEstateController : Controller
     {
         private readonly IRealEstateServices _realEstateServices;
