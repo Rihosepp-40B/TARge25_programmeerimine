@@ -5,6 +5,7 @@ using TARge25_Shop.ApplicationServices.Services;
 using TARge25_Shop.Core.ServiceInterface;
 using TARge25_Shop.Data;
 using TARge25_Shop.Core.Domain;
+using TARge25_Shop.Hubs;
 
 namespace TARge25_Shop
 {
@@ -16,16 +17,13 @@ namespace TARge25_Shop
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            builder.Services.AddSignalR();
+
             builder.Services.AddScoped<ISpaceshipServices, SpaceshipServices>();
-
             builder.Services.AddScoped<IFileServices, FileServices>();
-
             builder.Services.AddScoped<IRealEstateServices, RealEstateServices>();
-
             builder.Services.AddScoped<IKindergartenServices, KindergartenServices>();
-
             builder.Services.AddHttpClient<IChuckNorrisServices, ChuckNorrisServices>();
-
             builder.Services.AddScoped<ICocktailServices, CocktailServices>();
             builder.Services.AddScoped<IEmailServices, EmailServices>();
 
@@ -80,6 +78,8 @@ namespace TARge25_Shop
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
+
+            app.MapHub<ChatHub>("/chatHub");
 
             app.Run();
         }
