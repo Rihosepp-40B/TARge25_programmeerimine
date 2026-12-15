@@ -79,6 +79,8 @@ namespace TARge25_Shop
                 pattern: "{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
 
+            app.UseStatusCodePagesWithReExecute("/Home/Error", "?code={0}");
+
             app.MapHub<ChatHub>("/chatHub");
 
             app.Run();
